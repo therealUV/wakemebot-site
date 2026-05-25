@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#F7EBD8" />
+<title>Support — WakeMeBot</title>
+<meta name="description" content="Help for WakeMeBot — alarms, subscription, privacy, troubleshooting." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<article class="doc-page">
+  <nav class="doc-nav">
+    <a href="/">← WakeMeBot</a>
+    <span style="opacity:0.4;">/</span>
+    <span>Support</span>
+  </nav>
+
+  <h1>Support</h1>
+  <p class="doc-meta">Last updated: <strong>[SET ON PUBLISH]</strong></p>
+
+  <blockquote>
+    Can't find what you need? Email <a href="mailto:support@wakemebot.app">support@wakemebot.app</a> — include your iOS version, WakeMeBot version (Settings → About), and a one-line description. We reply within 2 business days.
+  </blockquote>
+
+  <h2>Getting started</h2>
+
+  <h3>Do I need to sign up to use WakeMeBot?</h3>
+  <p>No. The app works anonymously from the moment you install it. Sign in with email later if you want your alarms to sync across devices and to keep your subscription tied to your account if you switch phones.</p>
+
+  <h3>Which calendars are supported?</h3>
+  <p>Apple Calendar (any account you've set up in iOS Settings) and Google Calendar (via OAuth — you sign in once, we get read-only access). You can connect both. We're not adding Outlook or Fastmail in the first version.</p>
+
+  <h3>Why does WakeMeBot ask for calendar access?</h3>
+  <p>The AI suggestion feature reads your upcoming events to decide which ones deserve an alarm and at what time. Without calendar access, you can still set alarms manually — you just don't get the suggestion feature.</p>
+
+  <h3>Why does WakeMeBot ask for notification permission?</h3>
+  <p>So alarms can fire when the app is closed or the phone is locked. Without notifications, alarms only work when WakeMeBot is open on the screen.</p>
+
+  <h2>Alarms</h2>
+
+  <h3>Why was my alarm dismissed automatically?</h3>
+  <p>We turn off one-shot alarms after they fire — they've done their job. Recurring alarms stay enabled. If you want it again, tap the toggle on the alarm row to re-enable, or set a new one.</p>
+
+  <h3>Why is my alarm so much earlier than my event?</h3>
+  <p>Because morning events are wake-up alarms, not prep alarms. A 9 AM pitch gets a ~120-minute lead time so the alarm fires at 7 AM — enough time to actually wake up, eat, and arrive composed. You can edit any alarm time after accepting it.</p>
+
+  <h3>Why didn't WakeMeBot suggest an alarm for my event?</h3>
+  <ul>
+    <li>It's later than 3 days from now (we only scan the next 3 days)</li>
+    <li>The title looks like routine background time ("standup", "lunch break", "OOO", "focus block", "1:1")</li>
+    <li>You already have a native iOS reminder set on it</li>
+    <li>The AI judged it as not needing a proactive alarm</li>
+  </ul>
+  <p>You can always create the alarm manually from the Alarms tab.</p>
+
+  <h3>The wake line sounds robotic / weird.</h3>
+  <p>The free tier uses iOS system voices. The Plus tier uses ElevenLabs studio voices (Rachel, Domi, Bella). Try Settings → Wake-up voice and pick one of the Plus voices to compare.</p>
+
+  <h3>How do I edit the wake line?</h3>
+  <p>Tap the alarm on the Alarms tab → Edit. The wake reason field is editable. Your edit is what gets read at fire time.</p>
+
+  <h2>Subscription</h2>
+
+  <h3>How do I cancel my subscription?</h3>
+  <p><strong>iOS Settings → Apple Account → Subscriptions → WakeMeBot Plus → Cancel Subscription.</strong> Cancellation is effective at the end of your current billing period — you keep Plus until then.</p>
+
+  <h3>How do I get a refund?</h3>
+  <p>Through Apple, not us. Go to <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>, find the WakeMeBot purchase, and request a refund. Apple decides whether to grant it.</p>
+
+  <h3>Will I be charged during the free trial?</h3>
+  <p>No — only when the trial ends. Cancel any time before the 7th day and you keep Plus until the trial expires, no charge.</p>
+
+  <h3>Can I share my subscription with my family?</h3>
+  <p>Not yet. Family Sharing for WakeMeBot Plus is on the roadmap.</p>
+
+  <h3>I subscribed but the app still shows free.</h3>
+  <p>Try Settings → Account → pull down to refresh, then close and reopen the app. If still showing free, email <a href="mailto:support@wakemebot.app">support@wakemebot.app</a> with your Apple receipt.</p>
+
+  <h3>I deleted the app — am I still being charged?</h3>
+  <p><strong>Yes.</strong> Deleting the app does NOT cancel the subscription. The subscription lives at Apple's billing layer. Always cancel via Settings → Apple Account → Subscriptions before deleting.</p>
+
+  <h2>Privacy</h2>
+
+  <h3>Does WakeMeBot read all my emails / contacts?</h3>
+  <p>No. We don't request Contacts or Mail access. We only read calendar events — and only the next 3 days' worth.</p>
+
+  <h3>Is my calendar data used to train AI?</h3>
+  <p>No. Google Gemini's API and ElevenLabs' API both contractually prohibit training on submitted content. Your event titles flow through, get used to generate the suggestion, and aren't retained for training.</p>
+
+  <h3>Where is my data stored?</h3>
+  <ul>
+    <li><strong>On your device</strong>: alarms, voice preference, app settings, a small cache of which events have been classified.</li>
+    <li><strong>On our Supabase server</strong>: your account (if signed in), display name, email, push notification token, subscription state. Each user only sees their own data via row-level security.</li>
+    <li><strong>At third parties</strong>: Apple (purchases, push routing), Qonversion (subscription state), Amplitude (in-app event analytics).</li>
+  </ul>
+
+  <h3>Can I delete all my data?</h3>
+  <p>Yes. Settings → Account → Delete account. Within 30 days we remove your row from our database and signal Amplitude to delete your event data. Read the full <a href="/privacy">Privacy Policy</a>.</p>
+
+  <h2>Troubleshooting</h2>
+
+  <h3>Alarms don't fire when the app is closed.</h3>
+  <ol>
+    <li>iOS Settings → Notifications → WakeMeBot → make sure notifications are allowed.</li>
+    <li>iOS Settings → Focus → check no Focus mode is silencing WakeMeBot.</li>
+    <li>Check the alarm is enabled (toggle on the Alarms tab — orange = on).</li>
+    <li>If still nothing fires, email <a href="mailto:support@wakemebot.app">support@wakemebot.app</a> with the alarm time and your device's iOS version.</li>
+  </ol>
+
+  <h3>Voice doesn't play.</h3>
+  <ol>
+    <li>Check your iPhone isn't on silent. The alarm should bypass the silent switch — but worth confirming.</li>
+    <li>If you're on Plus, try switching the voice in Settings → Wake-up voice to a different one.</li>
+    <li>Force-quit + relaunch the app.</li>
+  </ol>
+
+  <h3>"Connect your calendar" keeps appearing.</h3>
+  <p>You denied calendar access earlier. iOS Settings → Privacy &amp; Security → Calendars → WakeMeBot → toggle on.</p>
+
+  <h3>Magic-link email never arrives.</h3>
+  <ol>
+    <li>Check spam folder.</li>
+    <li>Wait 60 seconds.</li>
+    <li>Make sure you typed the email correctly.</li>
+    <li>If still nothing, email <a href="mailto:support@wakemebot.app">support@wakemebot.app</a>.</li>
+  </ol>
+
+  <h2>Contact</h2>
+  <p>Still stuck? Email <a href="mailto:support@wakemebot.app">support@wakemebot.app</a>. Include:</p>
+  <ul>
+    <li>iOS version (Settings → General → About → iOS Version)</li>
+    <li>WakeMeBot version (Settings → About → Version)</li>
+    <li>Brief description of what happened</li>
+  </ul>
+  <p>We reply within 2 business days.</p>
+
+  <div class="doc-footer">
+    <a href="/">← Back to WakeMeBot</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms of Use</a>
+    <a href="mailto:support@wakemebot.app">support@wakemebot.app</a>
+  </div>
+</article>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#F7EBD8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15100C" media="(prefers-color-scheme: dark)" />
+<title>WakeMeBot — Alarms that know why.</title>
+<meta name="description" content="WakeMeBot is the iOS alarm clock that reads your calendar, picks the moments that matter, and wakes you with a voice line that names the day's anchor. 7-day free trial." />
+<meta name="apple-mobile-web-app-title" content="WakeMeBot" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="WakeMeBot — Alarms that know why." />
+<meta property="og:description" content="The iOS alarm clock that reads your calendar and wakes you with a voice line that names the day's anchor." />
+<meta property="og:image" content="/og.png" />
+<meta property="og:url" content="https://wakemebot.app" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://wakemebot.app/" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="/src/landing-bits.jsx"></script>
+<script type="text/babel" src="/src/landing.jsx"></script>
+
+<script type="text/babel">
+  const tryMount = () => {
+    if (!window.LandingPage) return setTimeout(tryMount, 30);
+    ReactDOM.createRoot(document.getElementById('root')).render(<window.LandingPage />);
+  };
+  tryMount();
+</script>
+</body>
+</html>

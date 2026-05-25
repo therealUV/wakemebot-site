@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="sunBody" cx="0.5" cy="0.25" r="0.85">
+      <stop offset="0%" stop-color="#FFE9C2"/>
+      <stop offset="35%" stop-color="#FFC79E"/>
+      <stop offset="72%" stop-color="#F0A055"/>
+      <stop offset="100%" stop-color="#C95018"/>
+    </radialGradient>
+    <radialGradient id="sunSpec" cx="0.42" cy="0.22" r="0.45">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#sunBody)"/>
+  <ellipse cx="84" cy="60" rx="68" ry="44" fill="url(#sunSpec)"/>
+</svg>
