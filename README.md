@@ -26,13 +26,19 @@ The legal + support pages are pure HTML — no JS, no React. They're indexable a
 
 ## Local dev
 
-Any static server will work. The simplest:
+**Open it via a local server, not `file://`.** Most browsers block Babel-in-browser from fetching local `.jsx` files via XHR over `file://`, so opening `index.html` directly off the filesystem renders a blank page. Use any static server — the simplest options:
 
 ```
+# Python (already on every Mac)
+python3 -m http.server 4831
+#  → http://localhost:4831
+
+# OR Node
 npx serve .
+#  → http://localhost:3000
 ```
 
-Then open http://localhost:3000.
+The legal + support pages are plain HTML so they DO work over `file://` — only the React-mounted landing needs a server.
 
 ## Deploy to Vercel
 
