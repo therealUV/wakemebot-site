@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#F7EBD8" />
 <title>Privacy Policy — WakeMeBot</title>
 <meta name="description" content="How WakeMeBot collects, uses, and protects your data — including a dedicated section on AI processing." />
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="favicon.png" type="image/png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -21,14 +22,14 @@
   </nav>
 
   <h1>Privacy Policy</h1>
-  <p class="doc-meta">Effective date: <strong>[SET ON PUBLISH]</strong> · Last updated: <strong>[SET ON PUBLISH]</strong></p>
+  <p class="doc-meta">Effective date: <strong>July 12, 2026</strong> · Last updated: <strong>July 12, 2026</strong></p>
 
   <blockquote>
     <strong>In plain English:</strong> WakeMeBot reads your calendar to suggest smart alarms. We don't sell your data. We don't train external AI models on it. You can delete your account any time. The detail below explains exactly what happens, who sees what, and what your rights are.
   </blockquote>
 
   <h2>1. Who we are</h2>
-  <p>WakeMeBot ("<strong>WakeMeBot</strong>", "<strong>we</strong>", "<strong>us</strong>", "<strong>our</strong>") is an iOS app built by <strong>[LEGAL ENTITY NAME]</strong>. Privacy contact: <a href="mailto:privacy@wakemebot.app">privacy@wakemebot.app</a>. Postal: <strong>[POSTAL ADDRESS]</strong>.</p>
+  <p>WakeMeBot ("<strong>WakeMeBot</strong>", "<strong>we</strong>", "<strong>us</strong>", "<strong>our</strong>") is an iOS app built by <strong>WakeMeBot App</strong>. Privacy contact: <a href="mailto:privacy@wakemebot.app">privacy@wakemebot.app</a>. Postal: <strong>Tel Aviv, Israel</strong>.</p>
 
   <h2>2. Information we collect</h2>
 
@@ -48,6 +49,14 @@
 
   <h3>2.3 Information we read from your calendar</h3>
   <p><strong>Calendar events for the next 3 days only.</strong> We read: title, start/end time, location (if present), notes (if present), attendee count, and whether you've already set a native iOS reminder. We do <strong>NOT</strong> read attendee email addresses or any historical event data.</p>
+  <p><strong>Google Calendar specifically:</strong> When you connect Google Calendar, WakeMeBot requests the <code>https://www.googleapis.com/auth/calendar.readonly</code> scope — read-only access to your calendar events. We apply the following protections to all data obtained via Google APIs:</p>
+  <ul>
+    <li>We use it <strong>only</strong> to generate alarm time suggestions and wake lines inside WakeMeBot — no other purpose.</li>
+    <li>We do <strong>not</strong> transfer or share it with any third party except the AI providers listed in §4.1 (Gemini) and our database host (Supabase), strictly to deliver the service.</li>
+    <li>We do <strong>not</strong> use it for advertising, ad targeting, or to build a profile for sale.</li>
+    <li>We do <strong>not</strong> allow humans to read individual calendar data except where required by law or with your explicit permission for a support request.</li>
+    <li>We do <strong>not</strong> retain it beyond what is needed to fulfil the request — see §7 for retention periods.</li>
+  </ul>
 
   <h3>2.4 Information we do NOT collect</h3>
   <ul>
@@ -55,7 +64,7 @@
     <li>Contacts</li>
     <li>Photos</li>
     <li>Health or fitness data</li>
-    <li>Microphone recordings beyond live speech-to-text used in the alarm-creation prompt (resulting text is processed on device and discarded — no audio is uploaded)</li>
+    <li>Microphone recordings. Microphone audio is used only for live speech-to-text when you dictate an alarm prompt. Transcription is performed by Apple’s speech recognition service (which may process audio on Apple’s servers, per Apple’s privacy terms). We never receive, store, or upload the audio itself. The resulting text is processed like any typed prompt — including being sent to our AI provider to interpret your alarm request.</li>
     <li>Browsing history</li>
     <li>IDFA / advertising identifiers</li>
   </ul>
@@ -67,7 +76,7 @@
       <tr><td>Generate AI alarm suggestions + voice wake lines</td><td>Calendar event title, location, notes, time, attendee count, survey responses, display name</td></tr>
       <tr><td>Identify you and let you sign in</td><td>Email, anonymous Supabase UUID</td></tr>
       <tr><td>Personalise wake lines (Plus)</td><td>Display name, survey responses</td></tr>
-      <tr><td>Deliver alarms when the app is backgrounded</td><td>Apple Push Notification token</td></tr>
+      <tr><td>Future alarm-delivery features (not currently active)</td><td>Apple Push Notification token, collected but not currently used</td></tr>
       <tr><td>Process subscriptions</td><td>Apple transaction ID, Qonversion user ID</td></tr>
       <tr><td>Understand which features work</td><td>Amplitude event stream</td></tr>
       <tr><td>Prevent abuse of paid APIs</td><td>Per-user rate-limit counters (UUID + endpoint name + timestamp)</td></tr>
@@ -141,14 +150,29 @@
   <h2>9. Children's privacy</h2>
   <p>WakeMeBot is not intended for children under 13 (or under 16 in the EEA, UK, or Brazil). We do not knowingly collect data from children. If you believe a child has provided us data, email <a href="mailto:privacy@wakemebot.app">privacy@wakemebot.app</a> and we'll delete it.</p>
 
-  <h2>10. Changes to this policy</h2>
+  <h2>10. Data security</h2>
+  <p>We take reasonable technical and organisational measures to protect your personal information against unauthorised access, disclosure, alteration, or destruction.</p>
+  <ul>
+    <li><strong>Encryption in transit</strong> — all communication between your device, our Supabase backend, and third-party AI providers uses TLS (HTTPS). Data is never transmitted in plain text.</li>
+    <li><strong>Encryption at rest</strong> — Supabase encrypts database storage at rest using AES-256.</li>
+    <li><strong>Access controls</strong> — API keys and service credentials are stored as server-side secrets, never embedded in the app binary or transmitted to your device. Our Supabase Edge Functions use Row-Level Security (RLS) so each user's data is logically isolated — your records are not readable by other users' sessions.</li>
+    <li><strong>Minimal data retention</strong> — we only keep data as long as necessary (see §7). Calendar event content is not stored beyond the immediate AI processing call; only the per-event decision verdict is cached for up to 30 days.</li>
+    <li><strong>Incident response</strong> — if we become aware of a breach that affects your personal data, we will notify you and any applicable regulators within the legally required timeframe.</li>
+  </ul>
+  <p>No method of transmission or storage is 100% secure. If you believe your account has been compromised, contact <a href="mailto:privacy@wakemebot.app">privacy@wakemebot.app</a> immediately.</p>
+
+  <h2>11. Changes to this policy</h2>
   <p>If we make material changes, we'll post the new version here and update the "Last updated" date at the top. For substantial changes that affect how we use data we already have, we'll attempt to notify users in-app or by email before the change takes effect.</p>
 
-  <h2>11. Contact us</h2>
+  <h2>12. Contact us</h2>
   <p><strong>Email:</strong> <a href="mailto:privacy@wakemebot.app">privacy@wakemebot.app</a><br />
-  <strong>Mail:</strong> [LEGAL ENTITY POSTAL ADDRESS]</p>
+  <strong>Mail:</strong> Tel Aviv, Israel</p>
 
-  <h2>12. California Notice (CCPA / CPRA)</h2>
+  <h2>13. Google API Services — Limited Use Disclosure</h2>
+  <p>WakeMeBot's use of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+  <p>Specifically: the calendar data we obtain via the Google Calendar API (<code>https://www.googleapis.com/auth/calendar.readonly</code>) is used solely to suggest alarm times and generate personalised wake lines within WakeMeBot. It is not used for any secondary purpose, not transferred to parties outside the service pipeline described in this policy, and not used for advertising or to build user profiles for sale.</p>
+
+  <h2>14. California Notice (CCPA / CPRA)</h2>
   <ul>
     <li><strong>Categories collected</strong> in the past 12 months: identifiers (email, UUID), commercial info (subscription transactions), internet/network activity (app event stream).</li>
     <li><strong>No sale</strong> of personal information in the CCPA sense.</li>

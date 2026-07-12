@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WakeMeBot — Cost Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0f1117;
+    --surface:  #1a1d27;
+    --border:   #2a2d3a;
+    --text:     #e8eaf0;
+    --muted:    #7a7f96;
+    --accent:   #7c6af7;
+    --green:    #3ecf8e;
+    --yellow:   #f5a623;
+    --red:      #f04;
+    --gemini:   #7c6af7;
+    --eleven:   #3ecf8e;
+  }
+
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  /* Login gate */
+  #login-screen {
+    max-width: 420px;
+    margin: 10vh auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+  }
+  #login-screen h1 { font-size: 1.4rem; margin-bottom: 0.4rem; }
+  #login-screen p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+  label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 0.4rem; }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 1.2rem;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.65rem 1.2rem;
+    cursor: pointer;
+    width: 100%;
+  }
+  button:hover { opacity: 0.88; }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: auto;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+  }
+  #login-error { color: var(--red); font-size: 0.85rem; margin-top: 0.8rem; display: none; }
+
+  /* Dashboard */
+  #dashboard { max-width: 1100px; margin: 0 auto; display: none; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  header h1 { font-size: 1.3rem; }
+  header .meta { color: var(--muted); font-size: 0.8rem; }
+
+  /* Summary cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.4rem;
+  }
+  .card .label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+  .card .value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+  .card .sub   { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; }
+  .card.cost .value { color: var(--yellow); }
+  .card.gemini .value { color: var(--gemini); }
+  .card.eleven .value { color: var(--eleven); }
+  .card.users .value  { color: var(--green); }
+
+  /* Sections */
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  section h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 1.2rem; }
+
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 0 0.8rem 0.7rem; }
+  td { padding: 0.55rem 0.8rem; border-top: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+  .cost-cell { color: var(--yellow); font-weight: 600; }
+
+  /* Active users row */
+  .au-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .au-item { text-align: center; }
+  .au-item .val  { font-size: 2.2rem; font-weight: 700; color: var(--green); }
+  .au-item .lbl  { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* Pricing note */
+  .pricing-note {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Period selector */
+  .period-bar {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+  }
+  .period-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    width: auto;
+  }
+  .period-btn:hover { border-color: var(--accent); color: var(--text); }
+  .period-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Loading / error */
+  #loading {
+    text-align: center;
+    padding: 4rem;
+    color: var(--muted);
+    display: none;
+  }
+  .spinner {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Login gate -->
+<div id="login-screen">
+  <h1>WakeMeBot Dashboard</h1>
+  <p>Enter your Supabase URL and admin secret to continue.</p>
+  <label>Supabase URL</label>
+  <input type="text" id="inp-url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+  <label>Admin Secret</label>
+  <input type="password" id="inp-secret" placeholder="your ADMIN_SECRET" autocomplete="off" />
+  <button id="btn-login">Load Dashboard</button>
+  <div id="login-error"></div>
+</div>
+
+<!-- Loading indicator -->
+<div id="loading">
+  <div class="spinner"></div><br/>
+  Loading stats…
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <header>
+    <div>
+      <h1>AI Cost Dashboard</h1>
+      <div class="meta" id="meta-ts"></div>
+    </div>
+    <button class="secondary" id="btn-reset">Reset credentials</button>
+  </header>
+
+  <div class="period-bar">
+    <button class="period-btn" data-period="today">Today</button>
+    <button class="period-btn" data-period="7">7 days</button>
+    <button class="period-btn active" data-period="30">30 days</button>
+    <button class="period-btn" data-period="all">All time</button>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="cards">
+    <div class="card cost">
+      <div class="label">Total cost (MTD)</div>
+      <div class="value" id="c-total">—</div>
+      <div class="sub">month to date</div>
+    </div>
+    <div class="card gemini">
+      <div class="label">Gemini cost (MTD)</div>
+      <div class="value" id="c-gemini">—</div>
+      <div class="sub" id="c-gemini-calls">— calls</div>
+    </div>
+    <div class="card eleven">
+      <div class="label">ElevenLabs cost (MTD)</div>
+      <div class="value" id="c-eleven">—</div>
+      <div class="sub" id="c-eleven-calls">— calls</div>
+    </div>
+    <div class="card users">
+      <div class="label">Active users (7d)</div>
+      <div class="value" id="c-users">—</div>
+      <div class="sub">unique users</div>
+    </div>
+  </div>
+
+  <!-- Daily chart -->
+  <section>
+    <h2>Daily calls — last 30 days</h2>
+    <div class="chart-wrap">
+      <canvas id="chart-daily"></canvas>
+    </div>
+  </section>
+
+  <!-- Active users -->
+  <section>
+    <h2>Active users</h2>
+    <div class="au-grid">
+      <div class="au-item">
+        <div class="val" id="au-today">—</div>
+        <div class="lbl">Today</div>
+      </div>
+      <div class="au-item">
+        <div class="val" id="au-week">—</div>
+        <div class="lbl">Last 7 days</div>
+      </div>
+      <div class="au-item">
+        <div class="val" id="au-month">—</div>
+        <div class="lbl">Last 30 days</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gemini breakdown -->
+  <section>
+    <h2>Gemini — by model (all time)</h2>
+    <table id="tbl-gemini">
+      <thead><tr>
+        <th>Model</th><th>Calls</th><th>Input tokens</th><th>Output tokens</th><th>Est. cost</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="pricing-note" id="note-gemini"></div>
+  </section>
+
+  <!-- ElevenLabs breakdown -->
+  <section>
+    <h2>ElevenLabs — all time</h2>
+    <table id="tbl-eleven">
+      <thead><tr>
+        <th>Voice ID</th><th>Calls</th><th>Characters</th><th>Est. cost</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="pricing-note" id="note-eleven"></div>
+  </section>
+
+  <!-- Top users -->
+  <section>
+    <h2>Top users by call count (abuse detection)</h2>
+    <table id="tbl-top">
+      <thead><tr><th>#</th><th>User ID</th><th>Total calls</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+// ─── Pricing constants ───────────────────────────────────────────────────────
+// Update these to match your current plan pricing.
+// Gemini: $/1M tokens. ElevenLabs: $/1k chars.
+const PRICING = {
+  gemini: {
+    "gemini-3.1-flash-lite": { input: 0.075, output: 0.30 },
+    "gemini-3.1-flash":      { input: 0.15,  output: 0.60 },
+    "gemini-2.5-flash-lite": { input: 0.075, output: 0.30 },
+    "gemini-2.5-flash":      { input: 0.15,  output: 0.60 },
+    "unknown":               { input: 0.075, output: 0.30 }, // fallback
+  },
+  elevenlabs: { perKChar: 0.30 }, // $/1k chars — adjust to your ElevenLabs plan
+};
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
+const fmt = (n, dec = 2) => Number(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+function fmtUSD(n) {
+  if (n === 0) return '$0.00';
+  if (n >= 1)     return '$' + n.toFixed(2);
+  if (n >= 0.01)  return '$' + n.toFixed(3);
+  if (n >= 0.001) return '$' + n.toFixed(4);
+  return '$' + n.toFixed(5);
+}
+const fmtK = (n) => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+
+function geminiCost(model, inputTok, outputTok) {
+  const p = PRICING.gemini[model] ?? PRICING.gemini['unknown'];
+  return (inputTok / 1e6) * p.input + (outputTok / 1e6) * p.output;
+}
+function elevenCost(chars) {
+  return (chars / 1000) * PRICING.elevenlabs.perKChar;
+}
+
+let currentPeriod = '30';
+let cachedData = null;
+
+function filterByPeriod(byDay, period) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (period === 'today') return byDay.filter(r => r.date === today);
+  if (period === 'all')   return byDay;
+  const cutoff = new Date(Date.now() - parseInt(period) * 86400000).toISOString().slice(0, 10);
+  return byDay.filter(r => r.date >= cutoff);
+}
+
+// ─── Credentials ─────────────────────────────────────────────────────────────
+function saveCredentials(url, secret) {
+  localStorage.setItem('wmb_admin_url', url);
+  localStorage.setItem('wmb_admin_secret', secret);
+}
+function loadCredentials() {
+  return {
+    url:    localStorage.getItem('wmb_admin_url')    || '',
+    secret: localStorage.getItem('wmb_admin_secret') || '',
+  };
+}
+function clearCredentials() {
+  localStorage.removeItem('wmb_admin_url');
+  localStorage.removeItem('wmb_admin_secret');
+}
+
+// ─── Fetch stats ──────────────────────────────────────────────────────────────
+async function fetchStats(url, secret) {
+  const endpoint = url.replace(/\/$/, '') + '/functions/v1/admin-stats';
+  const res = await fetch(endpoint, {
+    headers: { Authorization: `Bearer ${secret}` },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+let chartInstance = null;
+
+function renderDashboard(data, period) {
+  $('meta-ts').textContent = 'Generated ' + new Date(data.generated_at).toLocaleString();
+
+  // Active users (always server-side windows)
+  const au = data.active_users;
+  $('au-today').textContent = au.today;
+  $('au-week').textContent  = au.week;
+  $('au-month').textContent = au.month;
+  $('c-users').textContent  = au.week;
+
+  // Filter by_day for selected period
+  const geminiDays = filterByPeriod(data.gemini.by_day, period);
+  const elevenDays = filterByPeriod(data.elevenlabs.by_day, period);
+
+  const geminiCostPeriod  = geminiDays.reduce((s, r) => s + geminiCost('gemini-3.1-flash-lite', r.input_tokens, r.output_tokens), 0);
+  const elevenCostPeriod  = elevenDays.reduce((s, r) => s + elevenCost(r.chars), 0);
+  const geminiCallsPeriod = geminiDays.reduce((s, r) => s + r.calls, 0);
+  const elevenCallsPeriod = elevenDays.reduce((s, r) => s + r.calls, 0);
+
+  // "All time" uses server totals (includes data older than 30 days)
+  const geminiCostFinal  = period === 'all' ? geminiCost('gemini-3.1-flash-lite', data.gemini.total_input_tokens, data.gemini.total_output_tokens) : geminiCostPeriod;
+  const elevenCostFinal  = period === 'all' ? elevenCost(data.elevenlabs.total_chars) : elevenCostPeriod;
+  const geminiCallsFinal = period === 'all' ? data.gemini.total_calls  : geminiCallsPeriod;
+  const elevenCallsFinal = period === 'all' ? data.elevenlabs.total_calls : elevenCallsPeriod;
+
+  const periodLabel = { today: 'today', '7': '7-day', '30': '30-day', all: 'all time' }[period] ?? '';
+  $('c-total').textContent        = fmtUSD(geminiCostFinal + elevenCostFinal);
+  $('c-gemini').textContent       = fmtUSD(geminiCostFinal);
+  $('c-eleven').textContent       = fmtUSD(elevenCostFinal);
+  $('c-gemini-calls').textContent = fmtK(geminiCallsFinal) + ' calls';
+  $('c-eleven-calls').textContent = fmtK(elevenCallsFinal) + ' calls';
+  document.querySelector('#c-total').closest('.card').querySelector('.sub').textContent = periodLabel;
+
+  // Chart — full date range for the period (including days with 0 calls)
+  const today = new Date().toISOString().slice(0, 10);
+  const periodDays = period === 'today' ? 1 : period === 'all' ? 30 : parseInt(period);
+  const rangeStart = new Date(Date.now() - (periodDays - 1) * 86400000).toISOString().slice(0, 10);
+  const allDates = [];
+  for (let d = new Date(rangeStart); d.toISOString().slice(0, 10) <= today; d.setUTCDate(d.getUTCDate() + 1)) {
+    allDates.push(d.toISOString().slice(0, 10));
+  }
+  const gMap = Object.fromEntries(geminiDays.map(r => [r.date, r.calls]));
+  const eMap = Object.fromEntries(elevenDays.map(r => [r.date, r.calls]));
+  const labels = allDates.map(d => d.slice(5));
+  const gData  = allDates.map(d => gMap[d] ?? 0);
+  const eData  = allDates.map(d => eMap[d] ?? 0);
+
+  if (chartInstance) chartInstance.destroy();
+  const ctx = $('chart-daily').getContext('2d');
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Gemini',
+          data: gData,
+          borderColor: getComputedStyle(document.documentElement).getPropertyValue('--gemini').trim(),
+          backgroundColor: 'rgba(124,106,247,0.12)',
+          tension: 0.3,
+          fill: true,
+          pointRadius: 3,
+        },
+        {
+          label: 'ElevenLabs',
+          data: eData,
+          borderColor: getComputedStyle(document.documentElement).getPropertyValue('--eleven').trim(),
+          backgroundColor: 'rgba(62,207,142,0.10)',
+          tension: 0.3,
+          fill: true,
+          pointRadius: 3,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#7a7f96', font: { family: 'Inter Tight' } } },
+        tooltip: { mode: 'index', intersect: false },
+      },
+      scales: {
+        x: { ticks: { color: '#7a7f96', maxTicksLimit: 10 }, grid: { color: '#2a2d3a' } },
+        y: { ticks: { color: '#7a7f96' }, grid: { color: '#2a2d3a' }, beginAtZero: true },
+      },
+    },
+  });
+
+  // Gemini by-model table
+  const geminiTbody = $('tbl-gemini').querySelector('tbody');
+  geminiTbody.innerHTML = '';
+  let geminiTotal = 0;
+  for (const row of data.gemini.by_model) {
+    const cost = geminiCost(row.model, row.input_tokens, row.output_tokens);
+    geminiTotal += cost;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono">${row.model}</td>
+      <td>${fmt(row.calls, 0)}</td>
+      <td>${fmt(row.input_tokens, 0)}</td>
+      <td>${fmt(row.output_tokens, 0)}</td>
+      <td class="cost-cell">${fmtUSD(cost)}</td>`;
+    geminiTbody.appendChild(tr);
+  }
+  if (data.gemini.by_model.length === 0) {
+    geminiTbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:1.2rem">No data yet</td></tr>';
+  }
+  $('note-gemini').textContent =
+    `Pricing: flash-lite $0.075/$0.30 per 1M tokens · flash $0.15/$0.60 per 1M tokens (input/output). All-time total: ${fmtUSD(geminiTotal)}`;
+
+  // ElevenLabs table — by voice
+  // Reconstruct from by_day if no per-voice breakdown (edge function groups by model=voiceId in all-time totals)
+  const elevenTbody = $('tbl-eleven').querySelector('tbody');
+  elevenTbody.innerHTML = '';
+
+  // We use all-time totals from the server (total_calls, total_chars)
+  const totalCalls = data.elevenlabs.total_calls;
+  const totalChars = data.elevenlabs.total_chars;
+  const totalCost  = elevenCost(totalChars);
+
+  if (totalCalls === 0) {
+    elevenTbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.2rem">No data yet</td></tr>';
+  } else {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono" style="color:var(--muted)">all voices</td>
+      <td>${fmt(totalCalls, 0)}</td>
+      <td>${fmt(totalChars, 0)}</td>
+      <td class="cost-cell">${fmtUSD(totalCost)}</td>`;
+    elevenTbody.appendChild(tr);
+  }
+  $('note-eleven').textContent =
+    `Pricing: $${PRICING.elevenlabs.perKChar.toFixed(2)} per 1k characters. Update perKChar in the PRICING constant to match your ElevenLabs plan.`;
+
+  // Top users table
+  const topTbody = $('tbl-top').querySelector('tbody');
+  topTbody.innerHTML = '';
+  if (data.top_users.length === 0) {
+    topTbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:1.2rem">No data yet</td></tr>';
+  } else {
+    data.top_users.forEach((u, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td class="mono" style="font-size:0.75rem">${u.user_id}</td><td>${fmt(u.calls, 0)}</td>`;
+      topTbody.appendChild(tr);
+    });
+  }
+
+  $('loading').style.display = 'none';
+  $('dashboard').style.display = 'block';
+}
+
+// ─── Bootstrap ───────────────────────────────────────────────────────────────
+async function loadDashboard(url, secret) {
+  $('login-screen').style.display = 'none';
+  $('loading').style.display = 'block';
+  try {
+    cachedData = await fetchStats(url, secret);
+    renderDashboard(cachedData, currentPeriod);
+  } catch (err) {
+    $('loading').style.display = 'none';
+    $('login-screen').style.display = 'block';
+    const errEl = $('login-error');
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+    clearCredentials();
+  }
+}
+
+document.querySelectorAll('.period-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPeriod = btn.dataset.period;
+    if (cachedData) renderDashboard(cachedData, currentPeriod);
+  });
+});
+
+$('btn-login').addEventListener('click', async () => {
+  const url    = $('inp-url').value.trim();
+  const secret = $('inp-secret').value.trim();
+  if (!url || !secret) {
+    const e = $('login-error');
+    e.textContent = 'Both fields are required.';
+    e.style.display = 'block';
+    return;
+  }
+  saveCredentials(url, secret);
+  await loadDashboard(url, secret);
+});
+
+$('btn-reset').addEventListener('click', () => {
+  clearCredentials();
+  $('dashboard').style.display = 'none';
+  $('login-screen').style.display = 'block';
+  cachedData = null;
+  $('inp-url').value = '';
+  $('inp-secret').value = '';
+});
+
+// Auto-load if credentials already stored
+const saved = loadCredentials();
+if (saved.url && saved.secret) {
+  $('inp-url').value = saved.url;
+  $('inp-secret').value = saved.secret;
+  loadDashboard(saved.url, saved.secret);
+} else {
+  $('login-screen').style.display = 'block';
+}
+</script>
+</body>
+</html>

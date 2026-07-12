@@ -4,9 +4,8 @@
 const { useState, useEffect, useRef } = React;
 
 // ─── SunDisc ──────────────────────────────────────────────────────────────
-// Radial gradient sun with subtle specular highlight + soft halo + pulse.
+// Dither-circle logo (matches the app icon) with soft halo + subtle pulse.
 const SunDisc = ({ size = 360, halo = true, hover = true }) => {
-  const VB = 200;
   return (
     <div style={{ position: 'relative', width: size, height: size, display: 'inline-block' }}>
       {halo && (
@@ -18,34 +17,10 @@ const SunDisc = ({ size = 360, halo = true, hover = true }) => {
           animation: hover ? 'wmbHalo 5.5s ease-in-out infinite' : 'none',
         }} />
       )}
-      <svg viewBox={`0 0 ${VB} ${VB}`} width={size} height={size}
+      <img src="/logo-dither.png" width={size} height={size} alt="WakeMeBot"
            style={{ position: 'relative', display: 'block',
                     animation: hover ? 'wmbPulse 5.5s ease-in-out infinite' : 'none',
-                    filter: 'drop-shadow(0 30px 50px rgba(184, 63, 24, 0.35))' }}>
-        <defs>
-          <radialGradient id="sunBody" cx="0.5" cy="0.25" r="0.85">
-            <stop offset="0%"   stopColor="#FFE9C2" />
-            <stop offset="35%"  stopColor="#FFC79E" />
-            <stop offset="72%"  stopColor="#F0A055" />
-            <stop offset="100%" stopColor="#C95018" />
-          </radialGradient>
-          <radialGradient id="sunSpec" cx="0.42" cy="0.22" r="0.45">
-            <stop offset="0%"   stopColor="#FFFFFF" stopOpacity="0.85" />
-            <stop offset="60%"  stopColor="#FFFFFF" stopOpacity="0.10" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="sunRim" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="92%" stopColor="rgba(122,28,8,0)" />
-            <stop offset="100%" stopColor="rgba(122,28,8,0.30)" />
-          </radialGradient>
-        </defs>
-        <circle cx={VB/2} cy={VB/2} r={VB/2 - 2} fill="url(#sunBody)" />
-        <ellipse cx={VB*0.42} cy={VB*0.30} rx={VB*0.34} ry={VB*0.22} fill="url(#sunSpec)" />
-        <circle cx={VB/2} cy={VB/2} r={VB/2 - 2} fill="url(#sunRim)" />
-        {/* faint highlight crescent at the very top */}
-        <path d={`M ${VB*0.18} ${VB*0.28} Q ${VB/2} ${VB*0.06} ${VB*0.82} ${VB*0.28}`}
-              stroke="rgba(255,255,255,0.55)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      </svg>
+                    filter: 'drop-shadow(0 30px 50px rgba(184, 63, 24, 0.35))' }} />
     </div>
   );
 };
